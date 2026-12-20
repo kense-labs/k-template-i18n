@@ -1,7 +1,7 @@
 namespace template_i18n;
 
 import std;
-import .internal.core;
+import .internal.template_i18n_core;
 
 struct MsgItem {
     locale:  u8[..15] = "",
@@ -57,7 +57,7 @@ fn render_message(cat: Catalog&, locale: const u8[:], key: const u8[:], arg_name
     }
     let safe_idx = if msg_idx < 0 { 0 } else { msg_idx };
     var buf: u8[>..] = [];
-    if !core::replace_one_arg(cat.items[safe_idx].pattern[..], arg_name, arg_val, buf) || buf.len > 127 {
+    if !template_i18n_core::replace_one_arg(cat.items[safe_idx].pattern[..], arg_name, arg_val, buf) || buf.len > 127 {
         return 2;
     }
     out = I18nOut { text: buf[..], used_fallback: fb };

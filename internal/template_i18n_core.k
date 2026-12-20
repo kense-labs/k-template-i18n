@@ -1,4 +1,4 @@
-namespace core;
+namespace template_i18n_core;
 
 import std;
 
