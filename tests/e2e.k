@@ -16,5 +16,13 @@ fn main() {
 
     let rc_m = template_i18n::render_message(cat, "en", "missing", "name", "Roy", out);
     assert(rc_m == 1 && template_i18n::i18n_diagnostic(rc_m) == "message_not_found");
+
+    // Oversized pattern, unclosed/mismatched placeholders & diagnostic
+    assert(!template_i18n::add_message(cat, "en", "big", "01234567890123456789012345678901234567890123456789012345678901234"));
+    assert(template_i18n::add_message(cat, "en", "bad1", "Hi {open"));
+    assert(template_i18n::render_message(cat, "en", "bad1", "name", "Roy", out) == 2);
+    assert(template_i18n::add_message(cat, "en", "bad2", "Hi {other}"));
+    let rc_p = template_i18n::render_message(cat, "en", "bad2", "name", "Roy", out);
+    assert(rc_p == 2 && template_i18n::i18n_diagnostic(rc_p) == "placeholder_error");
     print("E2E OK");
 }
