@@ -1,6 +1,6 @@
 # k-template-i18n
 
-K0371 · 消息模板 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0371 · 消息模板 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 国际化消息模板渲染器，支持语言目录查找、回退默认语言 (en) 与 {name} 占位符替换，拒绝未知消息键。
 
@@ -11,7 +11,7 @@ K0371 · 消息模板 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import template_i18n;`：
 
 ```sh
-k add kense-labs/k-template-i18n --version "^0.1.0"
+k add kense-labs/k-template-i18n --version "^0.1.1"
 k lock
 k audit
 ```
