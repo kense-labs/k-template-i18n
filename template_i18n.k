@@ -29,14 +29,14 @@ fn add_message(cat: Catalog&, locale: const u8[:], key: const u8[:], pattern: co
     if cat.count >= 16 || locale.len > 15 || key.len > 31 || pattern.len > 63 {
         return false;
     }
-    cat.items[cat.count] = MsgItem { locale: locale, key: key, pattern: pattern };
+    cat.items[(cat.count) & 15] = MsgItem { locale: locale, key: key, pattern: pattern };
     cat.count += 1;
     return true;
 }
 
 fn find_msg(cat: Catalog&, locale: const u8[:], key: const u8[:]) -> i64 {
     for i in cat.count {
-        if cat.items[i].locale[..] == locale && cat.items[i].key[..] == key {
+        if cat.items[(i) & 15].locale[..] == locale && cat.items[(i) & 15].key[..] == key {
             return i;
         }
     }
@@ -57,7 +57,7 @@ fn render_message(cat: Catalog&, locale: const u8[:], key: const u8[:], arg_name
     }
     let safe_idx = if msg_idx < 0 { 0 } else { msg_idx };
     var buf: u8[>..] = [];
-    if !template_i18n_core::replace_one_arg(cat.items[safe_idx].pattern[..], arg_name, arg_val, buf) || buf.len > 127 {
+    if !template_i18n_core::replace_one_arg(cat.items[(safe_idx) & 15].pattern[..], arg_name, arg_val, buf) || buf.len > 127 {
         return 2;
     }
     out = I18nOut { text: buf[..], used_fallback: fb };
