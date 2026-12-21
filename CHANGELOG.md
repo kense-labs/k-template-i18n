@@ -2,6 +2,14 @@
 
 All notable changes to `k-template-i18n` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- `has_message`, `update_message`, `remove_message`, `render_message_with_fallback`, and `render_message_no_args`.
+
+### Changed
+- Render directly into fixed `I18nOut.text` buffer without intermediate heap allocation.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification

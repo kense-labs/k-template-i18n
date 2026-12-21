@@ -10,6 +10,7 @@ fn main() {
     assert(template_i18n::add_message(cat, "en", "hi", "Hi {u}"));
     assert(template_i18n::add_message(cat, "zh", "hi", "ZH {u}"));
     assert(template_i18n::add_message(cat, "en", "only_en", "EN {u}"));
+    assert(template_i18n::add_message(cat, "en", "plain", "Static"));
 
     var idx: i64 = 0;
     for loc_i in 3 {
@@ -33,4 +34,27 @@ fn main() {
             }
         }
     }
+
+    // Exercise has_message, render_message_with_fallback, render_message_no_args, update_message, remove_message
+    var out2 = template_i18n::I18nOut { .. };
+    let has_zh = template_i18n::has_message(cat, "zh", "hi");
+    law(idx, true, has_zh, has_zh);
+    idx += 1;
+
+    let rc_fb = template_i18n::render_message_with_fallback(cat, "de", "zh", "hi", "u", "K", out2);
+    law(idx, true, rc_fb == 0, out2.used_fallback && out2.text[..] == "ZH K");
+    idx += 1;
+
+    let rc_na = template_i18n::render_message_no_args(cat, "de", "plain", out2);
+    law(idx, true, rc_na == 0, out2.used_fallback && out2.text[..] == "Static");
+    idx += 1;
+
+    let upd = template_i18n::update_message(cat, "zh", "hi", "Z2 {u}");
+    let rc_u = template_i18n::render_message(cat, "zh", "hi", "u", "K", out2);
+    law(idx, true, upd && rc_u == 0, out2.text[..] == "Z2 K");
+    idx += 1;
+
+    let rem = template_i18n::remove_message(cat, "zh", "hi");
+    let gone = !template_i18n::has_message(cat, "zh", "hi");
+    law(idx, true, rem && gone, gone);
 }

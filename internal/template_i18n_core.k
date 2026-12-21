@@ -2,39 +2,83 @@ namespace template_i18n_core;
 
 import std;
 
-inline fn _k_at(b: const u8[:], i: i64) -> u8 {
-    return if i >= 0 && i < b.len { b[i] } else { 0 };
-}
-
-inline fn _k_find1(s: const u8[:], c: u8) -> i64 {
-    for i in s.len { if s[i] == c { return i; } }
-    return -1;
-}
-inline fn _k_sub(b: const u8[:], a: i64, c: i64) -> const u8[:] {
-    let lo = if a < 0 { 0 } else if a > b.len { b.len } else { a };
-    let hi = if c < lo { lo } else if c > b.len { b.len } else { c };
-    return b[lo..hi];
-}
 inline fn replace_one_arg(tpl: const u8[:], arg_name: const u8[:], arg_val: const u8[:], out: u8[>..]&) -> bool {
     out.clear();
     var p: i64 = 0;
-    while p < tpl.len {
-        if _k_at(tpl[..], p) == 123 {
-            let rel = _k_find1(_k_sub(tpl[..], p + 1, tpl.len), 125);
-            if rel <= 0 {
+    let n = tpl.len;
+    while p < n {
+        if tpl[p] == 123 {
+            var q = p + 1;
+            while q < n && tpl[q] != 125 {
+                q += 1;
+            }
+            if q >= n || q == p + 1 {
                 return false;
             }
-            let k = _k_sub(tpl[..], p + 1, p + 1 + rel);
-            p = p + 2 + rel;
-            if k == arg_name {
+            if tpl[(p + 1)..q] == arg_name {
                 out.append(arg_val);
             } else {
                 return false;
             }
+            p = q + 1;
         } else {
-            out.push(_k_at(tpl[..], p));
+            let start = p;
             p += 1;
+            while p < n && tpl[p] != 123 {
+                p += 1;
+            }
+            out.append(tpl[start..p]);
         }
     }
     return true;
+}
+
+inline fn replace_one_arg_fixed(tpl: const u8[:], arg_name: const u8[:], arg_val: const u8[:], out: u8[..127]&) -> bool {
+    out = "";
+    var p: i64 = 0;
+    let n = tpl.len;
+    while p < n {
+        if tpl[p] == 123 {
+            var q = p + 1;
+            while q < n && tpl[q] != 125 {
+                q += 1;
+            }
+            if q >= n || q == p + 1 {
+                out = "";
+                return false;
+            }
+            if tpl[(p + 1)..q] == arg_name {
+                if out.len + arg_val.len > 127 {
+                    out = "";
+                    return false;
+                }
+                out.append(arg_val);
+            } else {
+                out = "";
+                return false;
+            }
+            p = q + 1;
+        } else {
+            let start = p;
+            p += 1;
+            while p < n && tpl[p] != 123 {
+                p += 1;
+            }
+            if out.len + (p - start) > 127 {
+                out = "";
+                return false;
+            }
+            out.append(tpl[start..p]);
+        }
+    }
+    return true;
+}
+
+inline fn has_brace(tpl: const u8[:]) -> bool {
+    for i in tpl.len {
+        if tpl[i] == 123 || tpl[i] == 125 {
+            return true;
+        }
+    }
+    return false;
 }

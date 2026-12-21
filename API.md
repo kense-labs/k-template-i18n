@@ -3,8 +3,15 @@
 建议导入名为 `template_i18n`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-render_message(input, options) -> Result
-i18n_diagnostic(error) -> Diagnostic
+add_message(cat, locale, key, pattern) -> bool
+find_msg(cat, locale, key) -> i64
+has_message(cat, locale, key) -> bool
+update_message(cat, locale, key, pattern) -> bool
+remove_message(cat, locale, key) -> bool
+render_message(cat, locale, key, arg_name, arg_val, out) -> i64
+render_message_with_fallback(cat, locale, fallback_locale, key, arg_name, arg_val, out) -> i64
+render_message_no_args(cat, locale, key, out) -> i64
+i18n_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |

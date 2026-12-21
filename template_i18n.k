@@ -34,32 +34,92 @@ fn add_message(cat: Catalog&, locale: const u8[:], key: const u8[:], pattern: co
     return true;
 }
 
-fn find_msg(cat: Catalog&, locale: const u8[:], key: const u8[:]) -> i64 {
+inline fn find_msg(cat: Catalog&, locale: const u8[:], key: const u8[:]) -> i64 {
     for i in cat.count {
-        if cat.items[(i) & 15].locale[..] == locale && cat.items[(i) & 15].key[..] == key {
+        if cat.items[i & 15].locale[..] == locale && cat.items[i & 15].key[..] == key {
             return i;
         }
     }
     return -1;
 }
 
+fn has_message(cat: Catalog&, locale: const u8[:], key: const u8[:]) -> bool {
+    return find_msg(cat, locale, key) >= 0;
+}
+
+fn update_message(cat: Catalog&, locale: const u8[:], key: const u8[:], pattern: const u8[:]) -> bool {
+    if locale.len > 15 || key.len > 31 || pattern.len > 63 {
+        return false;
+    }
+    let idx = find_msg(cat, locale, key);
+    if idx >= 0 {
+        cat.items[idx & 15].pattern = pattern;
+        return true;
+    }
+    return add_message(cat, locale, key, pattern);
+}
+
+fn remove_message(cat: Catalog&, locale: const u8[:], key: const u8[:]) -> bool {
+    let idx = find_msg(cat, locale, key);
+    if idx < 0 {
+        return false;
+    }
+    let last = cat.count - 1;
+    if idx != last {
+        cat.items[idx & 15] = cat.items[last & 15];
+    }
+    cat.count = last;
+    return true;
+}
+
+fn render_message_with_fallback(
+    cat: Catalog&,
+    locale: const u8[:],
+    fallback_locale: const u8[:],
+    key: const u8[:],
+    arg_name: const u8[:],
+    arg_val: const u8[:],
+    out: I18nOut&,
+) -> i64 {
+    out.text = "";
+    out.used_fallback = false;
+    var msg_idx = find_msg(cat, locale, key);
+    var fb = false;
+    if msg_idx < 0 && fallback_locale.len > 0 {
+        msg_idx = find_msg(cat, fallback_locale, key);
+        fb = true;
+    }
+    if msg_idx < 0 {
+        return 1;
+    }
+    if !template_i18n_core::replace_one_arg_fixed(cat.items[msg_idx & 15].pattern[..], arg_name, arg_val, out.text) {
+        return 2;
+    }
+    out.used_fallback = fb;
+    return 0;
+}
+
 fn render_message(cat: Catalog&, locale: const u8[:], key: const u8[:], arg_name: const u8[:], arg_val: const u8[:], out: I18nOut&) -> i64 {
-    out = I18nOut { .. };
+    return render_message_with_fallback(cat, locale, "en", key, arg_name, arg_val, out);
+}
+
+fn render_message_no_args(cat: Catalog&, locale: const u8[:], key: const u8[:], out: I18nOut&) -> i64 {
+    out.text = "";
+    out.used_fallback = false;
     var msg_idx = find_msg(cat, locale, key);
     var fb = false;
     if msg_idx < 0 {
         msg_idx = find_msg(cat, "en", key);
         fb = true;
     }
-    let not_found = msg_idx < 0;
-    if not_found {
+    if msg_idx < 0 {
         return 1;
     }
-    let safe_idx = if msg_idx < 0 { 0 } else { msg_idx };
-    var buf: u8[>..] = [];
-    if !template_i18n_core::replace_one_arg(cat.items[(safe_idx) & 15].pattern[..], arg_name, arg_val, buf) || buf.len > 127 {
+    let pat = cat.items[msg_idx & 15].pattern[..];
+    if template_i18n_core::has_brace(pat) {
         return 2;
     }
-    out = I18nOut { text: buf[..], used_fallback: fb };
+    out.text = pat;
+    out.used_fallback = fb;
     return 0;
 }
