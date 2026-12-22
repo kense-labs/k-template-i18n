@@ -2,7 +2,14 @@
   "scope": "国际化消息模板渲染器，支持语言目录查找、回退默认语言 (en) 与 {name} 占位符替换，拒绝未知消息键。",
   "domain": "覆盖命中目标语言、回退 en 语言、缺失消息键与未闭合占位符共 24 组样本。",
   "mutant": [
-    "let not_found = msg_idx < 0;",
-    "let not_found = false;"
-  ]
+    "        msg_idx = find_msg(cat, fallback_locale, key);\n        fb = true;\n    }\n    if msg_idx < 0 {",
+    "        msg_idx = find_msg(cat, fallback_locale, key);\n        fb = true;\n    }\n    if false {"
+  ],
+  "verifiedBounds": {
+    "full": 23,
+    "prefix": 22,
+    "previousFull": 18,
+    "previousSource": "4f029060a14b87354a28fae95f311310b3b4e0ba",
+    "preservedRowsSha256": "92c1f754595f6232e2cd40f004896769fde21199c72bdde08c90a64655d8173b"
+  }
 }
